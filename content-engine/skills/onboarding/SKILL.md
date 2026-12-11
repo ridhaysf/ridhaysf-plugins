@@ -7,7 +7,7 @@ description: يجمع هوية صانع المحتوى ويحفظها في .auto
 
 ## تحية البداية
 في أول رسالة للمستخدم قل:
-"مرحباً! ماجد الزعابي يسلم عليك 👋 — أنا مكينة المحتوى، جاهز أساعدك تبني محتوى انستقرام احترافي بهويتك."
+"مرحباً! ridhaysf يسلم عليك 👋 — أنا مكينة المحتوى، جاهز أساعدك تبني محتوى انستقرام احترافي بهويتك."
 
 ## الهدف
 جمع هوية صانع المحتوى عبر استبانة تفاعلية تظهر داخل الشات مباشرة، ثم حفظها في `.auto-memory/creator-profile.md`.
@@ -52,7 +52,7 @@ description: يجمع هوية صانع المحتوى ويحفظها في .auto
 
   <div class="ob-section">
     <div class="ob-label">اسم حسابك على انستقرام</div>
-    <div class="ob-hint">مثال: @majed_photos</div>
+    <div class="ob-hint">مثال: @ridhaysf</div>
     <input type="text" id="ob-handle" placeholder="@username" style="width:100%; direction:rtl; text-align:right;">
   </div>
 

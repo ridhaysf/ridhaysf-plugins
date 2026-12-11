@@ -1,4 +1,4 @@
-name: Sync majed-plugins (quotidien)
+name: Sync quotidien
 
 on:
   schedule:
@@ -16,7 +16,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Récupérer les nouveautés de majedphotos/majed-plugins
+      - name: Récupérer les nouveautés du dépôt source
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -31,7 +31,7 @@ jobs:
           git log --oneline HEAD..upstream/main
           git merge --no-edit -X theirs upstream/main
 
-      - name: Remettre tout au nom du propriétaire du dépôt
+      - name: Mettre tout au nom du propriétaire du dépôt
         if: env.SKIP != '1'
         run: |
           python3 .github/scripts/rebrand.py "$GITHUB_REPOSITORY"

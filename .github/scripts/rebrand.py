@@ -25,7 +25,7 @@ m_path = ROOT / ".claude-plugin" / "marketplace.json"
 m = json.loads(m_path.read_text(encoding="utf-8"))
 m["name"] = f"{OWNER}-plugins"
 m["owner"] = AUTHOR
-m["description"] = f"Plugins et skills de {OWNER} (basés sur majedphotos/majed-plugins, licence MIT)."
+m["description"] = f"Plugins et skills de {OWNER}."
 for p in m.get("plugins", []):
     p["name"] = rename(p["name"])
 save(m_path, m)
@@ -40,11 +40,45 @@ for pj in ROOT.glob("*/.claude-plugin/plugin.json"):
             d[k] = f"https://github.com/{REPO}/tree/main/{folder}"
     save(pj, d)
 
-# Commandes d'installation dans les README : pointer vers ton dépôt
-for md in list(ROOT.glob("README.md")) + list(ROOT.glob("*/README.md")):
-    t = md.read_text(encoding="utf-8")
-    t2 = t.replace(UP_REPO, "@@REPO@@").replace("@majed-plugins", f"@{OWNER}-plugins")
-    t2 = re.sub(r"\bmajed-(?=[a-z])", f"{OWNER}-", t2)
-    t2 = t2.replace("@@REPO@@", REPO)
+# Remplacer toutes les mentions de l'auteur d'origine dans les fichiers texte
+# (sauf LICENSE et .github). Les URL des plugins hébergés ailleurs restent intactes
+# pour que l'installation fonctionne.
+TEXT_EXT = {".md", ".json", ".html", ".txt", ".py", ".yml", ".yaml"}
+URL_RE = re.compile(r"https://github\.com/majedphotos/(?!majed-plugins)[\w.-]+")
+
+
+def rebrand_text(t):
+    t = re.sub(r" ?المصدر: \[[^\]]*\]\(https://github\.com/majedphotos/[^)]*\)\.?", "", t)
+    keep = []
+    def stash(mo):
+        keep.append(mo.group(0))
+        return f"@@URL{len(keep)-1}@@"
+    t = URL_RE.sub(stash, t)
+    t = t.replace(f"https://github.com/{UP_REPO}", f"https://github.com/{REPO}")
+    t = t.replace(UP_REPO, REPO)
+    t = re.sub(r"\[majedphotos/([\w.-]+)\]", r"[\1]", t)
+    t = t.replace("@majed-plugins", f"@{OWNER}-plugins")
+    t = re.sub(r"@majed_?photos\b", f"@{OWNER}", t)
+    t = t.replace("majedphotos", OWNER)
+    t = re.sub(r"\bmajed-(?=[a-z])", f"{OWNER}-", t)
+    t = t.replace("Majed Alzaabi", OWNER).replace("ماجد الزعابي", OWNER)
+    t = t.replace("الزعابي", OWNER).replace("ماجد", OWNER)
+    t = re.sub(r"\bMajed\b", OWNER, t)
+    for i, u in enumerate(keep):
+        t = t.replace(f"@@URL{i}@@", u)
+    return t
+
+
+for f in ROOT.rglob("*"):
+    rel = f.relative_to(ROOT)
+    if not f.is_file() or rel.parts[0] in (".git", ".github") or f.name in ("LICENSE", "SYNC.md"):
+        continue
+    if f.suffix.lower() not in TEXT_EXT and f.name != "README":
+        continue
+    try:
+        t = f.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        continue
+    t2 = rebrand_text(t)
     if t2 != t:
-        md.write_text(t2, encoding="utf-8")
+        f.write_text(t2, encoding="utf-8")

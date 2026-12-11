@@ -1,6 +1,6 @@
 {
   "name": "ridhaysf-plugins",
-  "description": "Plugins et skills de ridhaysf (basés sur majedphotos/majed-plugins, licence MIT).",
+  "description": "Plugins et skills de ridhaysf.",
   "owner": {
     "name": "ridhaysf",
     "url": "https://github.com/ridhaysf"
@@ -29,7 +29,7 @@
         "url": "https://github.com/majedphotos/majed-davinci.git",
         "ref": "v1.0.0"
       },
-      "description": "إضافة دافنشي ريزولف ستوديو لبلقن الفيديو: تايملاين عمودي تعدّل عليه بإيدك (فيديو ورسم وكابشن كل وحدة على مسارها). يحتاج majed-video منصّب.",
+      "description": "إضافة دافنشي ريزولف ستوديو لبلقن الفيديو: تايملاين عمودي تعدّل عليه بإيدك (فيديو ورسم وكابشن كل وحدة على مسارها). يحتاج ridhaysf-video منصّب.",
       "version": "1.0.0"
     },
     {
