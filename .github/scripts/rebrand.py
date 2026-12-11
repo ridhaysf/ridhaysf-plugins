@@ -106,7 +106,7 @@ for f in ROOT.rglob("*"):
 # Noms des plugins dans les README du catalogue = noms de tes dépôts
 for md in [ROOT / "README.md"]:
     t = md.read_text(encoding="utf-8")
-    t2 = t
+    t2 = re.sub(r"\n?<p[^>]*>\s*<img src=\"assets/add-marketplace\.gif\"[^>]*>\s*</p>\n?", "\n", t)
     for old, new in sorted(RENAMES.items(), key=lambda kv: -len(kv[0])):
         t2 = re.sub(rf"(?<![\w-]){re.escape(old)}(?![\w-])", new, t2)
     if t2 != t:
