@@ -24,9 +24,17 @@ jobs:
           git fetch upstream main
           if git merge-base --is-ancestor upstream/main HEAD; then
             echo "Aucune nouveauté aujourd'hui."
+            echo "SKIP=1" >> "$GITHUB_ENV"
             exit 0
           fi
           echo "Nouveaux commits :"
           git log --oneline HEAD..upstream/main
           git merge --no-edit -X theirs upstream/main
+
+      - name: Remettre tout au nom du propriétaire du dépôt
+        if: env.SKIP != '1'
+        run: |
+          python3 .github/scripts/rebrand.py "$GITHUB_REPOSITORY"
+          git add -A
+          git diff --cached --quiet || git commit -m "Renommage au nom de ${GITHUB_REPOSITORY%%/*}"
           git push origin HEAD

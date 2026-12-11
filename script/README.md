@@ -48,15 +48,15 @@
 من **claude.ai** ← الإعدادات ← **Plugins** ← **Add marketplace** ← الصق:
 
 ```
-majedphotos/majed-plugins
+ridhaysf/ridhaysf-plugins
 ```
 
-وبعدها أضف **majed-script**. (نفس المتجر حق بلقن الفيديو — لو مضيفه من قبل، أضف البلقن بس.)
+وبعدها أضف **ridhaysf-script**. (نفس المتجر حق بلقن الفيديو — لو مضيفه من قبل، أضف البلقن بس.)
 
 أو من Claude Code بالطرفية:
 
 ```
-/plugin install majed-script --marketplace majedphotos/majed-plugins
+/plugin install ridhaysf-script --marketplace ridhaysf/ridhaysf-plugins
 ```
 
 ## الاستخدام
