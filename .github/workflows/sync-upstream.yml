@@ -1,0 +1,32 @@
+name: Sync majed-plugins (quotidien)
+
+on:
+  schedule:
+    - cron: "0 6 * * *"   # chaque jour à 06:00 UTC
+  workflow_dispatch: {}    # bouton "Run workflow" pour lancer à la main
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Récupérer les nouveautés de majedphotos/majed-plugins
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/majedphotos/majed-plugins.git
+          git fetch upstream main
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Aucune nouveauté aujourd'hui."
+            exit 0
+          fi
+          echo "Nouveaux commits :"
+          git log --oneline HEAD..upstream/main
+          git merge --no-edit -X theirs upstream/main
+          git push origin HEAD
