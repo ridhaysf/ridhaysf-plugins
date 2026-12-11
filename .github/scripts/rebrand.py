@@ -111,3 +111,9 @@ for md in [ROOT / "README.md"]:
         t2 = re.sub(rf"(?<![\w-]){re.escape(old)}(?![\w-])", new, t2)
     if t2 != t:
         md.write_text(t2, encoding="utf-8")
+    for folder, repo_name in {"content-engine": "content-engine", "live-stage": "live-stage", "xray": "xray-mirror",
+                              "script": "reels-script", "trips": "trips-sort"}.items():
+        t2 = t2.replace(f"]({folder})", f"](https://github.com/{OWNER}/{repo_name})")
+    t2 = t2.replace("| `video-ad-montage` |", f"| [`video-ad-montage`](https://github.com/{OWNER}/video-ad-montage) |")
+    if t2 != t:
+        md.write_text(t2, encoding="utf-8")
