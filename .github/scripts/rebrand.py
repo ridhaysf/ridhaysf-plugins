@@ -9,6 +9,7 @@ import json, pathlib, re, sys
 REPO = sys.argv[1] if len(sys.argv) > 1 else "ridhaysf/ridhaysf-plugins"
 OWNER = REPO.split("/")[0]
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+AR_NAME = "رضا يوسف"  # nom en arabe
 AUTHOR = {"name": OWNER, "url": f"https://github.com/{OWNER}"}
 UP_REPO = "majedphotos/majed-plugins"
 
@@ -61,8 +62,8 @@ def rebrand_text(t):
     t = re.sub(r"@majed_?photos\b", f"@{OWNER}", t)
     t = t.replace("majedphotos", OWNER)
     t = re.sub(r"\bmajed-(?=[a-z])", f"{OWNER}-", t)
-    t = t.replace("Majed Alzaabi", OWNER).replace("ماجد الزعابي", OWNER)
-    t = t.replace("الزعابي", OWNER).replace("ماجد", OWNER)
+    t = t.replace("Majed Alzaabi", OWNER).replace("ماجد الزعابي", AR_NAME)
+    t = t.replace("الزعابي", "").replace("ماجد", AR_NAME)
     t = re.sub(r"\bMajed\b", OWNER, t)
     for i, u in enumerate(keep):
         t = t.replace(f"@@URL{i}@@", u)
