@@ -22,13 +22,32 @@ def save(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+# Chaque plugin a son propre dépôt à ton nom : le catalogue pointe vers eux.
+SPLIT = {
+    "content-engine-v5": "content-engine",
+    "majed-live-stage": "live-stage",
+    "majed-xray-mirror": "xray-mirror",
+    "majed-script": "reels-script",
+    "majed-trips": "trips-sort",
+    "majed-davinci": "davinci-montage",
+    "prayer-widgets": "prayer-widgets",
+    "majed-video": "video-ad-montage",
+}
+RENAMES = {f"{OWNER}-" + k[len("majed-"):] if k.startswith("majed-") else k: v for k, v in SPLIT.items()}
+
 m_path = ROOT / ".claude-plugin" / "marketplace.json"
 m = json.loads(m_path.read_text(encoding="utf-8"))
 m["name"] = f"{OWNER}-plugins"
 m["owner"] = AUTHOR
 m["description"] = f"Plugins et skills de {OWNER}."
 for p in m.get("plugins", []):
-    p["name"] = rename(p["name"])
+    repo_name = SPLIT.get(p["name"])
+    if repo_name:
+        p["name"] = repo_name
+        p["source"] = {"source": "url", "url": f"https://github.com/{OWNER}/{repo_name}.git"}
+        p.pop("version", None) if repo_name == "video-ad-montage" else None
+    else:
+        p["name"] = rename(p["name"])
 save(m_path, m)
 
 for pj in ROOT.glob("*/.claude-plugin/plugin.json"):
@@ -83,3 +102,12 @@ for f in ROOT.rglob("*"):
     t2 = rebrand_text(t)
     if t2 != t:
         f.write_text(t2, encoding="utf-8")
+
+# Noms des plugins dans les README du catalogue = noms de tes dépôts
+for md in [ROOT / "README.md"]:
+    t = md.read_text(encoding="utf-8")
+    t2 = t
+    for old, new in sorted(RENAMES.items(), key=lambda kv: -len(kv[0])):
+        t2 = re.sub(rf"(?<![\w-]){re.escape(old)}(?![\w-])", new, t2)
+    if t2 != t:
+        md.write_text(t2, encoding="utf-8")

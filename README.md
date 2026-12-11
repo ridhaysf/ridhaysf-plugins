@@ -4,12 +4,12 @@
 
 | البلقن | شنو فيه |
 |---|---|
-| [`content-engine-v5`](content-engine) | مصنع المحتوى: هويتك، لوحة أخبار، كاروسيل بغلاف مصمم من الخبر، تعريب بوستات انستقرام، نشر بأمر واحد عبر بلوتاتو، ووكلاء: استوديو إعلان المنتجات ومدير الجودة. (مو المنصة الكاملة — هذي أدوات الكاروسيل والنشر بس.) |
-| `ridhaysf-video` | 6 سكلات فيديو: ريل من فيديو كلام، موشن 3D، بودكاست، مونتاج على الإيقاع، أغلفة وثمبنيل، ودافنشي ريزولف. |
-| [`ridhaysf-script`](script) | سكلين: السكربت الإيقاعي للريلز (هوك، ورتم، ووضع «يابنق») بلهجتك، وستوري بورد يحوّل أي سكربت للقطات برسمة سكتش لكل لقطة. |
-| [`ridhaysf-trips`](trips) | مرتب الرحلات: يرتب صور رحلتك من تطبيق الصور بالماك حسب المدينة والفعالية، بشاشة متحركة وألبومات تطلع بالآيفون. |
-| [`ridhaysf-live-stage`](live-stage) | السبورة اللايف (وايت بورد): عرض يمشي بصوتك وحركة إيدك بالكاميرا، وهايكو يرسم وأنت تتكلم، وتصويت الجمهور بالباركود أو بالتلويح، وأفكار جاهزة للمعلمين. |
-| [`ridhaysf-xray-mirror`](xray) | مراية الأشعة: ارفع إيدك جدام الكاميرا وشوف العظام والعضلات والأوتار والأوعية، وتبدّل بينها بصوتك. |
+| [`content-engine`](content-engine) | مصنع المحتوى: هويتك، لوحة أخبار، كاروسيل بغلاف مصمم من الخبر، تعريب بوستات انستقرام، نشر بأمر واحد عبر بلوتاتو، ووكلاء: استوديو إعلان المنتجات ومدير الجودة. (مو المنصة الكاملة — هذي أدوات الكاروسيل والنشر بس.) |
+| `video-ad-montage` | 6 سكلات فيديو: ريل من فيديو كلام، موشن 3D، بودكاست، مونتاج على الإيقاع، أغلفة وثمبنيل، ودافنشي ريزولف. |
+| [`reels-script`](script) | سكلين: السكربت الإيقاعي للريلز (هوك، ورتم، ووضع «يابنق») بلهجتك، وستوري بورد يحوّل أي سكربت للقطات برسمة سكتش لكل لقطة. |
+| [`trips-sort`](trips) | مرتب الرحلات: يرتب صور رحلتك من تطبيق الصور بالماك حسب المدينة والفعالية، بشاشة متحركة وألبومات تطلع بالآيفون. |
+| [`live-stage`](live-stage) | السبورة اللايف (وايت بورد): عرض يمشي بصوتك وحركة إيدك بالكاميرا، وهايكو يرسم وأنت تتكلم، وتصويت الجمهور بالباركود أو بالتلويح، وأفكار جاهزة للمعلمين. |
+| [`xray-mirror`](xray) | مراية الأشعة: ارفع إيدك جدام الكاميرا وشوف العظام والعضلات والأوتار والأوعية، وتبدّل بينها بصوتك. |
 
 ## التثبيت
 
@@ -32,12 +32,12 @@ ridhaysf/ridhaysf-plugins
 **من الطرفية (Claude Code):**
 ```bash
 claude plugin marketplace add ridhaysf/ridhaysf-plugins
-claude plugin install content-engine-v5@ridhaysf-plugins
-claude plugin install ridhaysf-video@ridhaysf-plugins
-claude plugin install ridhaysf-live-stage@ridhaysf-plugins
-claude plugin install ridhaysf-xray-mirror@ridhaysf-plugins
-claude plugin install ridhaysf-script@ridhaysf-plugins
-claude plugin install ridhaysf-trips@ridhaysf-plugins
+claude plugin install content-engine@ridhaysf-plugins
+claude plugin install video-ad-montage@ridhaysf-plugins
+claude plugin install live-stage@ridhaysf-plugins
+claude plugin install xray-mirror@ridhaysf-plugins
+claude plugin install reels-script@ridhaysf-plugins
+claude plugin install trips-sort@ridhaysf-plugins
 ```
 
 ## ملاحظات
