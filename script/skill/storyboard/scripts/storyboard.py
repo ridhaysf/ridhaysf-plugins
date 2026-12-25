@@ -1645,11 +1645,14 @@ LABELS = {
                note_camera='قدام الكاميرا: تقول الكلام وأنت بالكادر.',
                note_voiceover='فويس أوفر: صوّر اللقطة بلا كلام، والكلام تسجّله بروحه بعدين وينركّب عليها.',
                note_silent='فويس أوفر: صوّر اللقطة بلا كلام.',
+               gen_badge='✨ لقطة مولّدة', note_gen='لا تصوّرها: تتولّد بالذكاء وتنركّب بين لقطاتك. عطنا لقطة من نفس المكان والوقت عشان تطابق إضاءتها.',
+               before_gen='لا تصوّر %(w)s %(n)s: مولّدة بالذكاء.',
                shot_one='اللقطة', shot_many='اللقطات', and_=' و',
                before_vo='%(vo_word)s %(vo)s فويس أوفر: صوّرها بلا كلام، وسجّل صوتها بعد التصوير بمكان هادي والجوال قريب من فمك.',
                before_cam='%(cam_word)s %(cam)s قدام الكاميرا: تقول كلامها وأنت بالكادر.',
                before_all_cam='كل اللقطات قدام الكاميرا: تقول الكلام وأنت بالكادر، وما فيه فويس أوفر.',
-               before_all_vo='كل اللقطات فويس أوفر: صوّرها بلا كلام، وسجّل الصوت بعد التصوير بمكان هادي والجوال قريب من فمك.'),
+               before_all_vo='كل اللقطات فويس أوفر: صوّرها بلا كلام، وسجّل الصوت بعد التصوير بمكان هادي والجوال قريب من فمك.',
+               trans_head='↓ الانتقال للقطة %(n)02d: %(kind)s', trans_out='آخر هاللقطة', trans_in='أول اللقطة الجاية', trans_sound='الصوت'),
     'en': dict(board='Storyboard', script='Full script', for_shoot='to shoot',
                script_hint='Split by shot. Say each part in its shot, with a short pause between sentences.',
                shot='Shot', say='Say', direction='Direction', before='Before you shoot', about='about', sec='s', seconds='seconds',
@@ -1659,15 +1662,50 @@ LABELS = {
                note_camera='On camera: you say the lines while in frame.',
                note_voiceover='Voiceover: film this shot without talking; record the lines separately and lay them over it.',
                note_silent='Voiceover: film this shot without talking.',
+               gen_badge='✨ AI-generated', note_gen='Do not film this one: it is generated and cut between your real shots. Film a reference in the same place and light so it matches.',
+               before_gen='Do not film %(w)s %(n)s: AI-generated.',
                shot_one='Shot', shot_many='Shots', and_=', ',
                before_vo='%(vo_word)s %(vo)s are voiceover: film them silent, then record the audio afterwards somewhere quiet with the phone close to your mouth.',
                before_cam='%(cam_word)s %(cam)s are on camera: say the lines while in frame.',
                before_all_cam='Every shot is on camera: say the lines while in frame. No voiceover.',
-               before_all_vo='Every shot is voiceover: film silent, then record the audio afterwards somewhere quiet.'),
+               before_all_vo='Every shot is voiceover: film silent, then record the audio afterwards somewhere quiet.',
+               trans_head='↓ Into shot %(n)02d: %(kind)s', trans_out='End of this shot', trans_in='Start of the next', trans_sound='Sound'),
 }
 RATIOS = {'9:16': (270, 480), '16:9': (480, 270), '1:1': (360, 360), '4:5': (320, 400), '3:4': (300, 400)}
 MODES = {'camera': 'camera', 'cam': 'camera', 'oncamera': 'camera',
          'voiceover': 'voiceover', 'vo': 'voiceover', 'voice': 'voiceover'}
+
+
+TRANSITIONS = {
+    'shape':  ('تطابق الشكل', 'Shape match'),
+    'motion': ('تطابق الحركة', 'Motion match'),
+    'sound':  ('تطابق الصوت', 'Sound match'),
+    'eyeline':('تطابق النظرة', 'Eyeline match'),
+    'cover':  ('انتقال بالتغطية', 'Cover wipe'),
+    'whip':   ('انتقال بالسحبة', 'Whip pan'),
+    'idea':   ('تطابق الفكرة', 'Idea match'),
+    'action': ('قص على الحركة', 'Cut on action'),
+    'jcut':   ('الصوت يسبق الصورة', 'J-cut'),
+    'lcut':   ('الصوت يكمّل بعد الصورة', 'L-cut'),
+    'smash':  ('قص صادم', 'Smash cut'),
+    'light':  ('تطابق الضوء', 'Light match'),
+    'focus':  ('انتقال بالفوكس', 'Focus pull'),
+}
+TRANS_ALIAS = {'match': 'shape', 'graphic': 'shape', 'matchcut': 'shape', 'movement': 'motion', 'audio': 'sound',
+               'look': 'eyeline', 'gaze': 'eyeline', 'wipe': 'cover', 'block': 'cover', 'whippan': 'whip', 'swish': 'whip',
+               'concept': 'idea', 'meaning': 'idea', 'cutonaction': 'action', 'j': 'jcut', 'l': 'lcut', 'flash': 'light', 'rack': 'focus'}
+
+
+def shot_transition(sh):
+    """الانتقال من هاللقطة للي بعدها — {'type','out','in','sound'} أو None. نوع غلط يرجع type=None."""
+    t = sh.get('transition')
+    if not t:
+        return None
+    if isinstance(t, str):
+        t = {'type': t}
+    k = re.sub(r'[\s_\-]', '', str(t.get('type') or '').lower())
+    k = TRANS_ALIAS.get(k, k)
+    return dict(t, type=k if k in TRANSITIONS else None, raw=t.get('type'))
 
 
 def shot_mode(sh):
@@ -1676,21 +1714,28 @@ def shot_mode(sh):
     return MODES.get(m)
 
 
+def shot_generated(sh):
+    """لقطة تتولّد بالذكاء بدل ما تتصوّر: "source": "generated" (الافتراضي تصوير حقيقي)."""
+    return str(sh.get('source') or '').strip().lower() in ('generated', 'gen', 'ai', 'مولدة', 'مولّدة')
+
+
 def mode_before(modes, L):
     """أول نقطة بـ«قبل لا تصوّر»: أرقام لقطات الفويس وأرقام لقطات الكاميرا."""
     cam = [i for i, m in enumerate(modes, 1) if m == 'camera']
     vo = [i for i, m in enumerate(modes, 1) if m == 'voiceover']
-    if not cam and not vo:
+    gen = [i for i, m in enumerate(modes, 1) if m == 'gen']
+    if not cam and not vo and not gen:
         return ''
     known = None not in modes          # لقطة بلا mode صحيح؟ لا نقول «كل اللقطات»
-    if not vo and known:
+    if not vo and not gen and known:
         return L['before_all_cam']
-    if not cam and known:
+    if not cam and not gen and known:
         return L['before_all_vo']
     nums = lambda ns: L['and_'].join(str(n) for n in ns)
     word = lambda ns: L['shot_one'] if len(ns) == 1 else L['shot_many']
     d = dict(vo=nums(vo), cam=nums(cam), vo_word=word(vo), cam_word=word(cam))
-    return ' '.join(([L['before_vo'] % d] if vo else []) + ([L['before_cam'] % d] if cam else []))
+    return ' '.join(([L['before_vo'] % d] if vo else []) + ([L['before_cam'] % d] if cam else [])
+                    + ([L['before_gen'] % dict(w=word(gen), n=nums(gen))] if gen else []))
 
 
 def shots_word(n, lang):
@@ -1779,8 +1824,13 @@ def build(spec):
         times.append((t, t + dur)); t += dur
     total = t
     svgs = []; cards = []; maps = []; modes = []
+    ntrans = [0]
     for i, sh in enumerate(shots, 1):
-        mode = shot_mode(sh); modes.append(mode)
+        mode = shot_mode(sh); gen = shot_generated(sh); modes.append('gen' if gen and mode else mode)
+        if gen and mode == 'camera':
+            issues.append('اللقطة %d: مولّدة وهو يتكلم فيها — وجه صاحب الحساب ما يتولّد. صوّرها حقيقي، أو خلها "voiceover" بلا وجهه' % i)
+        if sh.get('source') and not gen and str(sh['source']).strip().lower() not in ('real', 'camera', 'حقيقي'):
+            issues.append('اللقطة %d: source %r مو معروف — "generated" أو شيله (الافتراضي تصوير حقيقي)' % (i, sh['source']))
         if mode is None:
             issues.append('اللقطة %d: حقل mode %s — كل لقطة لازم يكون لها "mode": "camera" (يتكلم وهو بالكادر) أو "voiceover" (يصوّر بلا كلام والصوت ينسجّل بروحه)'
                           % (i, 'ناقص' if not sh.get('mode') else 'قيمته %r غلط' % sh.get('mode')))
@@ -1823,14 +1873,34 @@ def build(spec):
         if not dirs:
             issues.append('اللقطة %d: بلا «توجيه» — اكتب سطرين: وين يقعد/يوقف وشنو يسوي' % i)
         callout = '<div class="callout"><p>%s</p></div>' % escape(str(sh['callout'])) if sh.get('callout') else ''
+        tr = shot_transition(sh); trans = ''
+        if tr:
+            if i == len(shots):
+                issues.append('اللقطة %d: آخر لقطة وفيها «transition» — الانتقال يكون للقطة الجاية، شيله' % i)
+            elif not tr['type']:
+                issues.append('اللقطة %d: نوع الانتقال %r مو معروف — الأنواع: %s' % (i, tr['raw'], ' · '.join(TRANSITIONS)))
+            else:
+                if not (tr.get('out') and tr.get('in')):
+                    issues.append('اللقطة %d: الانتقال ناقصه «out» (شلون تخلص هاللقطة) أو «in» (شلون تبدأ اللي بعدها) — بدونهم المصوّر ما يعرف يطابق' % i)
+                kind = TRANSITIONS[tr['type']][0 if lang != 'en' else 1]
+                rows_ = ''.join('<li><b>%s:</b> %s</li>' % (L[k_], escape(str(tr[f_])))
+                                for k_, f_ in (('trans_out', 'out'), ('trans_in', 'in'), ('trans_sound', 'sound')) if tr.get(f_))
+                trans = '<div class="trans"><p class="th">%s</p><ul>%s</ul></div>' % (escape(L['trans_head'] % {'n': i + 1, 'kind': kind}), rows_)
+                ntrans[0] += 1
         badge = modenote = ''
         if mode:
             badge = '<span class="mode %s">%s</span>' % (mode, escape(L['mode_' + mode]))
             nkey = 'note_silent' if (mode == 'voiceover' and not txt.strip() and sh.get('say') is None) else 'note_' + mode
+            if gen:
+                badge += '<span class="mode gen">%s</span>' % escape(L['gen_badge']); nkey = 'note_gen'
             modenote = '<div class="modenote %s"><p>%s</p></div>' % (mode, escape(L[nkey]))
         cards.append('<section class="card shot"><div class="shot-head"><span class="num">%02d</span>%s<h2>%s</h2><span class="chip line">%s</span></div>'
-                     '<div class="sketch">%s</div><div><h3>%s</h3><p class="say">%s</p></div><div><h3>%s</h3><ul>%s</ul></div>%s%s</section>'
-                     % (i, badge, escape(str(sh.get('title', ''))), escape(str(tchip)), svg, L['say'], say, L['direction'], dirs, modenote, callout))
+                     '<div class="sketch">%s</div><div><h3>%s</h3><p class="say">%s</p></div><div><h3>%s</h3><ul>%s</ul></div>%s%s%s</section>'
+                     % (i, badge, escape(str(sh.get('title', ''))), escape(str(tchip)), svg, L['say'], say, L['direction'], dirs, modenote, callout, trans))
+    cap = max(1, min(3, len(shots) // 2))
+    if ntrans[0] > cap:
+        issues.append('%d انتقالات بـ%d لقطات — كثرتها تفقدها أثرها. خل %d بالكثير على أقوى مكان (اللفّة أو دخلة المنتج)، والباقي قص عادي'
+                      % (ntrans[0], len(shots), cap))
     rows = ''
     for p in parts:
         sh = p.get('shot'); shl = ' · '.join(str(v) for v in sh) if isinstance(sh, list) else sh
@@ -1887,8 +1957,12 @@ ul{margin:0;padding-inline-start:20px;font-size:15px;line-height:1.75}
 .callout p{margin:0;font-size:15px;line-height:1.75;font-weight:700}
 .mode{font-size:14px;font-weight:800;padding:4px 12px;border-radius:99px;white-space:nowrap}
 .mode.camera{background:var(--accent);color:var(--card);border:2px solid var(--accent)}
+.mode.gen{background:var(--soft);color:var(--ink);border:2px dotted var(--ink)}
 .mode.voiceover{background:var(--card);color:var(--accent);border:2px dashed var(--accent)}
 .modenote{border-radius:10px;padding:8px 12px;background:var(--soft)}
+.trans{border-inline-start:4px solid var(--accent);border-radius:8px;padding:8px 12px;background:var(--soft)}
+.trans .th{margin:0 0 4px;font-weight:800;font-size:15px}
+.trans ul{margin:0;padding-inline-start:18px;font-size:14px;line-height:1.7}
 .modenote.camera{border:1.5px solid var(--accent)}
 .modenote.voiceover{border:1.5px dashed var(--accent)}
 .modenote p{margin:0;font-size:14px;line-height:1.7;font-weight:700}
